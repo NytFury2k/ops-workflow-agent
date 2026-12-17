@@ -41,16 +41,19 @@ def run_version_eval(
     dataset: list[dict[str, Any]],
     provider: str | None = None,
     judge_provider: str | None = None,
+    model: str | None = None,
 ) -> dict[str, Any]:
     db = OpsDatabase(":memory:")
-    agent_llm = LLMClient(provider=provider)
-    judge_llm = LLMClient(provider=judge_provider or provider)
+    agent_llm = LLMClient(provider=provider, model=model)
+    judge_llm = LLMClient(provider=judge_provider or provider, model=model)
 
     try:
         agent = OpsWorkflowAgent(db=db, llm=agent_llm, version=version)
         per_ticket: list[dict[str, Any]] = []
 
-        for item in dataset:
+        for idx, item in enumerate(dataset, start=1):
+            if provider and provider != "mock":
+                print(f"[{version}] {idx}/{len(dataset)} {item['ticket_id']}...", flush=True)
             ticket = TicketInput(
                 ticket_id=item["ticket_id"],
                 channel=item["channel"],
@@ -124,12 +127,15 @@ def format_markdown_table(summaries: list[dict[str, Any]]) -> str:
     return "\n".join([header, *rows])
 
 
-def update_readme_table(readme_path: Path, table_md: str) -> bool:
+def update_readme_table(
+    readme_path: Path,
+    table_md: str,
+    start_marker: str = "<!-- EVAL_TABLE_START -->",
+    end_marker: str = "<!-- EVAL_TABLE_END -->",
+) -> bool:
     if not readme_path.exists():
         return False
     text = readme_path.read_text(encoding="utf-8")
-    start_marker = "<!-- EVAL_TABLE_START -->"
-    end_marker = "<!-- EVAL_TABLE_END -->"
     if start_marker not in text or end_marker not in text:
         return False
     before, rest = text.split(start_marker, 1)
@@ -142,30 +148,59 @@ def update_readme_table(readme_path: Path, table_md: str) -> bool:
 def run_all_evals(
     dataset_path: Path = DEFAULT_DATASET,
     provider: str | None = None,
+    judge_provider: str | None = None,
+    model: str | None = None,
     versions: list[str] | None = None,
+    limit: int | None = None,
     write_outputs: bool = True,
     sync_readme: bool = False,
+    output_stem: str = "latest_eval",
+    sync_live_readme: bool = False,
 ) -> dict[str, Any]:
     dataset = json.loads(dataset_path.read_text(encoding="utf-8"))
+    if limit and limit > 0:
+        dataset = dataset[:limit]
     target_versions = versions or ["v1", "v2", "v3"]
 
-    results = [run_version_eval(v, dataset, provider=provider) for v in target_versions]
+    results = [
+        run_version_eval(
+            v,
+            dataset,
+            provider=provider,
+            judge_provider=judge_provider,
+            model=model,
+        )
+        for v in target_versions
+    ]
     summaries = [r["summary"] for r in results]
     table_md = format_markdown_table(summaries)
 
-    payload = {"dataset_size": len(dataset), "provider": provider or "mock", "results": results}
+    payload = {
+        "dataset_size": len(dataset),
+        "provider": provider or "mock",
+        "model": model or LLMClient(provider=provider).model,
+        "results": results,
+    }
 
     if write_outputs:
         RESULTS_DIR.mkdir(parents=True, exist_ok=True)
-        (RESULTS_DIR / "latest_eval.json").write_text(
+        (RESULTS_DIR / f"{output_stem}.json").write_text(
             json.dumps(payload, indent=2), encoding="utf-8"
         )
-        (RESULTS_DIR / "comparison.md").write_text(
-            f"# Eval Comparison Report ({len(dataset)} Tickets)\n\n{table_md}\n",
+        comp_name = "comparison.md" if output_stem == "latest_eval" else f"{output_stem}_comparison.md"
+        (RESULTS_DIR / comp_name).write_text(
+            f"# Eval Comparison Report ({len(dataset)} Tickets, provider={payload['provider']}, model={payload['model']})\n\n{table_md}\n",
             encoding="utf-8",
         )
     if sync_readme:
         update_readme_table(ROOT_DIR / "README.md", table_md)
+    if sync_live_readme:
+        update_readme_table(
+            ROOT_DIR / "README.md",
+            table_md,
+            start_marker="<!-- LIVE_EVAL_TABLE_START -->",
+            end_marker="<!-- LIVE_EVAL_TABLE_END -->",
+        )
 
     return payload
 
@@ -173,15 +208,25 @@ def run_all_evals(
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Run Ops Workflow Agent Eval Harness (v1 -> v3)")
     parser.add_argument("--provider", default=None, help="mock, gemini, openai, groq, or ollama")
+    parser.add_argument("--judge-provider", default=None, help="Optional separate judge provider")
+    parser.add_argument("--model", default=None, help="Optional model override")
     parser.add_argument("--versions", nargs="+", default=["v1", "v2", "v3"])
+    parser.add_argument("--limit", type=int, default=0, help="Run only first N tickets (0 = all)")
+    parser.add_argument("--output-stem", default="latest_eval", help="Base filename for results")
     parser.add_argument("--sync-readme", action="store_true", help="Update README comparison table")
+    parser.add_argument("--sync-live-readme", action="store_true", help="Update README live eval table")
     args = parser.parse_args(argv)
 
     payload = run_all_evals(
         provider=args.provider,
+        judge_provider=args.judge_provider,
+        model=args.model,
         versions=args.versions,
+        limit=args.limit or None,
         write_outputs=True,
         sync_readme=args.sync_readme,
+        output_stem=args.output_stem,
+        sync_live_readme=args.sync_live_readme,
     )
 
     console = Console()

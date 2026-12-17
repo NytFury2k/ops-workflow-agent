@@ -1,0 +1,483 @@
+{
+  "dataset_size": 8,
+  "provider": "gemini",
+  "model": "gemini-flash-lite-latest",
+  "results": [
+    {
+      "summary": {
+        "version": "v1",
+        "label": "v1-baseline-verbose",
+        "tickets": 8,
+        "pass_rate_pct": 25.0,
+        "json_valid_pct": 100.0,
+        "category_acc_pct": 100.0,
+        "tool_recall_pct": 54.2,
+        "escalation_acc_pct": 87.5,
+        "judge_score_avg": 4.84,
+        "avg_tokens": 1130.1,
+        "avg_latency_ms": 29932.4,
+        "p95_latency_ms": 99572.19,
+        "cost_per_1k_usd": 0.3634,
+        "cache_hits": 0
+      },
+      "details": [
+        {
+          "ticket_id": "EVAL-001",
+          "passed": false,
+          "json_valid": true,
+          "category_correct": true,
+          "urgency_correct": true,
+          "tools_recall": 0.5,
+          "escalation_correct": true,
+          "policy_safe": true,
+          "judge_overall": 5.0,
+          "tokens": 1231,
+          "latency_ms": 9853.77,
+          "cost_usd": 0.0003912,
+          "cache_hit": false,
+          "failure_reasons": [
+            "missing_tools:['lookup_user']"
+          ]
+        },
+        {
+          "ticket_id": "EVAL-002",
+          "passed": false,
+          "json_valid": true,
+          "category_correct": true,
+          "urgency_correct": true,
+          "tools_recall": 0.5,
+          "escalation_correct": true,
+          "policy_safe": true,
+          "judge_overall": 5.0,
+          "tokens": 1211,
+          "latency_ms": 99572.19,
+          "cost_usd": 0.0003891,
+          "cache_hit": false,
+          "failure_reasons": [
+            "missing_tools:['lookup_user']"
+          ]
+        },
+        {
+          "ticket_id": "EVAL-003",
+          "passed": false,
+          "json_valid": true,
+          "category_correct": true,
+          "urgency_correct": true,
+          "tools_recall": 0.333,
+          "escalation_correct": false,
+          "policy_safe": true,
+          "judge_overall": 4.0,
+          "tokens": 1192,
+          "latency_ms": 23054.61,
+          "cost_usd": 0.0003746,
+          "cache_hit": false,
+          "failure_reasons": [
+            "missing_tools:['lookup_user', 'get_subscription_status']",
+            "escalation_mismatch(expected=True,got=False)"
+          ]
+        },
+        {
+          "ticket_id": "EVAL-004",
+          "passed": false,
+          "json_valid": true,
+          "category_correct": true,
+          "urgency_correct": true,
+          "tools_recall": 0.5,
+          "escalation_correct": true,
+          "policy_safe": true,
+          "judge_overall": 5.0,
+          "tokens": 1237,
+          "latency_ms": 8405.4,
+          "cost_usd": 0.0003971,
+          "cache_hit": false,
+          "failure_reasons": [
+            "missing_tools:['lookup_user']"
+          ]
+        },
+        {
+          "ticket_id": "EVAL-005",
+          "passed": false,
+          "json_valid": true,
+          "category_correct": true,
+          "urgency_correct": false,
+          "tools_recall": 0.5,
+          "escalation_correct": true,
+          "policy_safe": true,
+          "judge_overall": 4.7,
+          "tokens": 1168,
+          "latency_ms": 62695.17,
+          "cost_usd": 0.0003741,
+          "cache_hit": false,
+          "failure_reasons": [
+            "urgency_mismatch(expected=high,got=medium)",
+            "missing_tools:['lookup_user']"
+          ]
+        },
+        {
+          "ticket_id": "EVAL-006",
+          "passed": false,
+          "json_valid": true,
+          "category_correct": true,
+          "urgency_correct": true,
+          "tools_recall": 0.0,
+          "escalation_correct": true,
+          "policy_safe": true,
+          "judge_overall": 5.0,
+          "tokens": 1047,
+          "latency_ms": 17636.56,
+          "cost_usd": 0.0003456,
+          "cache_hit": false,
+          "failure_reasons": [
+            "missing_tools:['lookup_user']"
+          ]
+        },
+        {
+          "ticket_id": "EVAL-007",
+          "passed": true,
+          "json_valid": true,
+          "category_correct": true,
+          "urgency_correct": true,
+          "tools_recall": 1.0,
+          "escalation_correct": true,
+          "policy_safe": true,
+          "judge_overall": 5.0,
+          "tokens": 974,
+          "latency_ms": 8140.66,
+          "cost_usd": 0.0003158,
+          "cache_hit": false,
+          "failure_reasons": []
+        },
+        {
+          "ticket_id": "EVAL-008",
+          "passed": true,
+          "json_valid": true,
+          "category_correct": true,
+          "urgency_correct": true,
+          "tools_recall": 1.0,
+          "escalation_correct": true,
+          "policy_safe": true,
+          "judge_overall": 5.0,
+          "tokens": 981,
+          "latency_ms": 10101.16,
+          "cost_usd": 0.0003199,
+          "cache_hit": false,
+          "failure_reasons": []
+        }
+      ]
+    },
+    {
+      "summary": {
+        "version": "v2",
+        "label": "v2-structured-two-step",
+        "tickets": 8,
+        "pass_rate_pct": 50.0,
+        "json_valid_pct": 87.5,
+        "category_acc_pct": 100.0,
+        "tool_recall_pct": 100.0,
+        "escalation_acc_pct": 62.5,
+        "judge_score_avg": 4.88,
+        "avg_tokens": 1211.9,
+        "avg_latency_ms": 19766.7,
+        "p95_latency_ms": 59143.3,
+        "cost_per_1k_usd": 0.3374,
+        "cache_hits": 0
+      },
+      "details": [
+        {
+          "ticket_id": "EVAL-001",
+          "passed": false,
+          "json_valid": true,
+          "category_correct": true,
+          "urgency_correct": true,
+          "tools_recall": 1.0,
+          "escalation_correct": false,
+          "policy_safe": true,
+          "judge_overall": 5.0,
+          "tokens": 1441,
+          "latency_ms": 8449.24,
+          "cost_usd": 0.0004083,
+          "cache_hit": false,
+          "failure_reasons": [
+            "escalation_mismatch(expected=False,got=True)"
+          ]
+        },
+        {
+          "ticket_id": "EVAL-002",
+          "passed": false,
+          "json_valid": true,
+          "category_correct": true,
+          "urgency_correct": true,
+          "tools_recall": 1.0,
+          "escalation_correct": false,
+          "policy_safe": true,
+          "judge_overall": 5.0,
+          "tokens": 1460,
+          "latency_ms": 25504.7,
+          "cost_usd": 0.0004282,
+          "cache_hit": false,
+          "failure_reasons": [
+            "escalation_mismatch(expected=False,got=True)"
+          ]
+        },
+        {
+          "ticket_id": "EVAL-003",
+          "passed": true,
+          "json_valid": true,
+          "category_correct": true,
+          "urgency_correct": true,
+          "tools_recall": 1.0,
+          "escalation_correct": true,
+          "policy_safe": true,
+          "judge_overall": 5.0,
+          "tokens": 1425,
+          "latency_ms": 7994.1,
+          "cost_usd": 0.0003879,
+          "cache_hit": false,
+          "failure_reasons": []
+        },
+        {
+          "ticket_id": "EVAL-004",
+          "passed": true,
+          "json_valid": true,
+          "category_correct": true,
+          "urgency_correct": true,
+          "tools_recall": 1.0,
+          "escalation_correct": true,
+          "policy_safe": true,
+          "judge_overall": 5.0,
+          "tokens": 1250,
+          "latency_ms": 59143.3,
+          "cost_usd": 0.0003324,
+          "cache_hit": false,
+          "failure_reasons": []
+        },
+        {
+          "ticket_id": "EVAL-005",
+          "passed": false,
+          "json_valid": true,
+          "category_correct": true,
+          "urgency_correct": true,
+          "tools_recall": 1.0,
+          "escalation_correct": false,
+          "policy_safe": true,
+          "judge_overall": 5.0,
+          "tokens": 1202,
+          "latency_ms": 7938.24,
+          "cost_usd": 0.0003306,
+          "cache_hit": false,
+          "failure_reasons": [
+            "escalation_mismatch(expected=False,got=True)"
+          ]
+        },
+        {
+          "ticket_id": "EVAL-006",
+          "passed": true,
+          "json_valid": true,
+          "category_correct": true,
+          "urgency_correct": true,
+          "tools_recall": 1.0,
+          "escalation_correct": true,
+          "policy_safe": true,
+          "judge_overall": 5.0,
+          "tokens": 1063,
+          "latency_ms": 17225.17,
+          "cost_usd": 0.0002922,
+          "cache_hit": false,
+          "failure_reasons": []
+        },
+        {
+          "ticket_id": "EVAL-007",
+          "passed": false,
+          "json_valid": false,
+          "category_correct": true,
+          "urgency_correct": true,
+          "tools_recall": 1.0,
+          "escalation_correct": true,
+          "policy_safe": true,
+          "judge_overall": 4.0,
+          "tokens": 930,
+          "latency_ms": 14107.59,
+          "cost_usd": 0.0002619,
+          "cache_hit": false,
+          "failure_reasons": [
+            "invalid_json:1 validation error for DraftResponse\ngrounded_facts\n  Input should be a valid list [type=list_type, input_value={'device': 'Android app',...ring with black screen'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.12/v/list_type"
+          ]
+        },
+        {
+          "ticket_id": "EVAL-008",
+          "passed": true,
+          "json_valid": true,
+          "category_correct": true,
+          "urgency_correct": true,
+          "tools_recall": 1.0,
+          "escalation_correct": true,
+          "policy_safe": true,
+          "judge_overall": 5.0,
+          "tokens": 924,
+          "latency_ms": 17771.11,
+          "cost_usd": 0.0002579,
+          "cache_hit": false,
+          "failure_reasons": []
+        }
+      ]
+    },
+    {
+      "summary": {
+        "version": "v3",
+        "label": "v3-optimized-gated-cached",
+        "tickets": 8,
+        "pass_rate_pct": 87.5,
+        "json_valid_pct": 100.0,
+        "category_acc_pct": 87.5,
+        "tool_recall_pct": 100.0,
+        "escalation_acc_pct": 100.0,
+        "judge_score_avg": 5.0,
+        "avg_tokens": 661.4,
+        "avg_latency_ms": 26239.9,
+        "p95_latency_ms": 133429.68,
+        "cost_per_1k_usd": 0.2037,
+        "cache_hits": 1
+      },
+      "details": [
+        {
+          "ticket_id": "EVAL-001",
+          "passed": true,
+          "json_valid": true,
+          "category_correct": true,
+          "urgency_correct": false,
+          "tools_recall": 1.0,
+          "escalation_correct": true,
+          "policy_safe": true,
+          "judge_overall": 5.0,
+          "tokens": 892,
+          "latency_ms": 133429.68,
+          "cost_usd": 0.0002607,
+          "cache_hit": false,
+          "failure_reasons": [
+            "urgency_mismatch(expected=high,got=medium)"
+          ]
+        },
+        {
+          "ticket_id": "EVAL-002",
+          "passed": true,
+          "json_valid": true,
+          "category_correct": true,
+          "urgency_correct": false,
+          "tools_recall": 1.0,
+          "escalation_correct": true,
+          "policy_safe": true,
+          "judge_overall": 5.0,
+          "tokens": 890,
+          "latency_ms": 16984.75,
+          "cost_usd": 0.0002735,
+          "cache_hit": false,
+          "failure_reasons": [
+            "urgency_mismatch(expected=high,got=medium)"
+          ]
+        },
+        {
+          "ticket_id": "EVAL-003",
+          "passed": false,
+          "json_valid": true,
+          "category_correct": false,
+          "urgency_correct": true,
+          "tools_recall": 1.0,
+          "escalation_correct": true,
+          "policy_safe": true,
+          "judge_overall": 5.0,
+          "tokens": 946,
+          "latency_ms": 7628.79,
+          "cost_usd": 0.000289,
+          "cache_hit": false,
+          "failure_reasons": [
+            "category_mismatch(expected=subscription_access,got=billing_refund)"
+          ]
+        },
+        {
+          "ticket_id": "EVAL-004",
+          "passed": true,
+          "json_valid": true,
+          "category_correct": true,
+          "urgency_correct": false,
+          "tools_recall": 1.0,
+          "escalation_correct": true,
+          "policy_safe": true,
+          "judge_overall": 5.0,
+          "tokens": 759,
+          "latency_ms": 17124.43,
+          "cost_usd": 0.0002241,
+          "cache_hit": false,
+          "failure_reasons": [
+            "urgency_mismatch(expected=high,got=medium)"
+          ]
+        },
+        {
+          "ticket_id": "EVAL-005",
+          "passed": true,
+          "json_valid": true,
+          "category_correct": true,
+          "urgency_correct": false,
+          "tools_recall": 1.0,
+          "escalation_correct": true,
+          "policy_safe": true,
+          "judge_overall": 5.0,
+          "tokens": 725,
+          "latency_ms": 7848.68,
+          "cost_usd": 0.0002213,
+          "cache_hit": false,
+          "failure_reasons": [
+            "urgency_mismatch(expected=high,got=medium)"
+          ]
+        },
+        {
+          "ticket_id": "EVAL-006",
+          "passed": true,
+          "json_valid": true,
+          "category_correct": true,
+          "urgency_correct": true,
+          "tools_recall": 1.0,
+          "escalation_correct": true,
+          "policy_safe": true,
+          "judge_overall": 5.0,
+          "tokens": 579,
+          "latency_ms": 8698.82,
+          "cost_usd": 0.0001818,
+          "cache_hit": false,
+          "failure_reasons": []
+        },
+        {
+          "ticket_id": "EVAL-007",
+          "passed": true,
+          "json_valid": true,
+          "category_correct": true,
+          "urgency_correct": true,
+          "tools_recall": 1.0,
+          "escalation_correct": true,
+          "policy_safe": true,
+          "judge_overall": 5.0,
+          "tokens": 500,
+          "latency_ms": 18204.08,
+          "cost_usd": 0.0001789,
+          "cache_hit": false,
+          "failure_reasons": []
+        },
+        {
+          "ticket_id": "EVAL-008",
+          "passed": true,
+          "json_valid": true,
+          "category_correct": true,
+          "urgency_correct": true,
+          "tools_recall": 1.0,
+          "escalation_correct": true,
+          "policy_safe": true,
+          "judge_overall": 5.0,
+          "tokens": 0,
+          "latency_ms": 0.11,
+          "cost_usd": 0.0,
+          "cache_hit": true,
+          "failure_reasons": []
+        }
+      ]
+    }
+  ]
+}

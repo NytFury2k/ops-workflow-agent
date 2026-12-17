@@ -53,19 +53,20 @@ class LLMClient:
         self,
         provider: str | None = None,
         model: str | None = None,
-        timeout_s: float = 30.0,
+        timeout_s: float = 60.0,
     ) -> None:
         load_dotenv_if_present()
         self.provider = (provider or os.getenv("LLM_PROVIDER", "mock")).strip().lower()
         self.model = model or os.getenv("LLM_MODEL", "") or self._default_model(self.provider)
         self.timeout_s = timeout_s
         self._http: httpx.Client | None = None
+        self._last_gemini_ts: float = 0.0
 
     @staticmethod
     def _default_model(provider: str) -> str:
         defaults = {
             "mock": "sim-light-v1",
-            "gemini": "gemini-2.5-flash",
+            "gemini": "gemini-flash-lite-latest",
             "openai": "gpt-4o-mini",
             "groq": "llama-3.1-8b-instant",
             "ollama": "qwen2.5:3b",
@@ -74,7 +75,10 @@ class LLMClient:
 
     def _client(self) -> httpx.Client:
         if self._http is None:
-            self._http = httpx.Client(timeout=self.timeout_s)
+            self._http = httpx.Client(
+                timeout=self.timeout_s,
+                limits=httpx.Limits(max_keepalive_connections=0),
+            )
         return self._http
 
     def close(self) -> None:
@@ -113,15 +117,39 @@ class LLMClient:
             raise RuntimeError("GEMINI_API_KEY (or GOOGLE_API_KEY) is not set.")
         url = (
             f"https://generativelanguage.googleapis.com/v1beta/models/"
-            f"{self.model}:generateContent?key={api_key}"
+            f"{self.model}:generateContent"
         )
+        headers = {"x-goog-api-key": api_key, "Content-Type": "application/json"}
         payload = {
             "systemInstruction": {"parts": [{"text": system_prompt}]},
             "contents": [{"role": "user", "parts": [{"text": user_prompt}]}],
             "generationConfig": {"temperature": 0.1, "responseMimeType": "application/json"},
         }
         start = time.perf_counter()
-        resp = self._client().post(url, json=payload)
+        resp = None
+        last_exc: Exception | None = None
+        for attempt in range(5):
+            gap = time.monotonic() - self._last_gemini_ts
+            if self._last_gemini_ts > 0 and gap < 2.5:
+                time.sleep(2.5 - gap)
+            try:
+                self._last_gemini_ts = time.monotonic()
+                resp = self._client().post(url, headers=headers, json=payload)
+                if resp.status_code not in {429, 500, 502, 503}:
+                    break
+                retry_after = resp.headers.get("retry-after")
+                if retry_after and retry_after.isdigit():
+                    wait_s = min(70.0, float(retry_after) + 2.0)
+                else:
+                    wait_s = 25.0 * (attempt + 1) if resp.status_code == 429 else 4.0 * (attempt + 1)
+                time.sleep(wait_s)
+                continue
+            except httpx.TransportError as exc:
+                last_exc = exc
+                self.close()
+                time.sleep(3.0 * (attempt + 1))
+        if resp is None:
+            raise RuntimeError(f"Gemini request failed after retries: {last_exc}")
         resp.raise_for_status()
         data = resp.json()
         elapsed = (time.perf_counter() - start) * 1000.0
